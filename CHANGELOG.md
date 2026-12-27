@@ -10,8 +10,8 @@ before it was saved. There was no error and no log line, only a picker that
 never changed.
 
 - **At least a quarter of the history is now kept for recent copies**, whatever
-  is pinned. Pins are still never evicted, so a very full pin list can take the
-  total a little above the limit. 6 new `HistoryStore` tests, among them that
+  is pinned. Pins are still never evicted, so with a full pin list the total can
+  go up to a quarter above the limit. 6 new `HistoryStore` tests, among them that
   the copy is still there after a relaunch.
 
 **Fixed: with a `swift run` dev build left running beside the installed app,
@@ -36,8 +36,11 @@ landed nowhere. The clipboard write always succeeded, which made it look like
   PIDs" row used an older matcher that said "none" while two were running. It
   now asks the same `ProcessTable`.
 
-**README:** the install steps now fit macOS 15 and later, where Apple took away
-"right-click, Open"; the license link opens again.
+**README and the note in the disk image:** the install steps now fit macOS 15 and
+later, where Apple took away "right-click, Open". The license link opens again.
+
+**`scripts/clip-pin`** copies something and pins it in one step (it came right
+after 2.4.2 and is in a release for the first time).
 
 ## 2.4.2 (2026-07-13)
 

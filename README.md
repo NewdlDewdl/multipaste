@@ -49,8 +49,9 @@ Silicon), runs at ~0% CPU and ~50 MB RAM when idle, starts at login.
 3. Open **Multipaste** from your Applications folder. macOS stops it the
    first time, because it isn't signed with a paid Apple certificate.
    Click **Done**, go to **System Settings → Privacy & Security**, scroll
-   down to **Security** and click **Open Anyway**. macOS asks this only
-   once. *(On macOS 13 and 14 you can right-click the app and choose
+   down to **Security** and click **Open Anyway** (the button stays for
+   about an hour), then enter your login password. macOS asks once for each
+   download.<!--until 2027-09-15--> *(On macOS 13 and 14 you can right-click the app and choose
    **Open** instead; [Apple took that way out in macOS 15](https://developer.apple.com/news/?id=saqachfa).)*
 4. The Welcome window appears.
    - Click **Enable** under "Start at login".
