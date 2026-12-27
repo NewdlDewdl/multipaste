@@ -11,6 +11,12 @@ enum HistoryStoreTests {
         TestRegistry.register("HistoryStore/duplicateContentMovesToTopNotDuplicated", duplicateContentMovesToTopNotDuplicated)
         TestRegistry.register("HistoryStore/maxItemsEvictsOldestUnpinned", maxItemsEvictsOldestUnpinned)
         TestRegistry.register("HistoryStore/pinnedItemsSurviveEviction", pinnedItemsSurviveEviction)
+        TestRegistry.register("HistoryStore/aFullPinListStillRecordsNewCopies", aFullPinListStillRecordsNewCopies)
+        TestRegistry.register("HistoryStore/everyItemPinnedStillRecordsNewCopies", everyItemPinnedStillRecordsNewCopies)
+        TestRegistry.register("HistoryStore/aFullPinListStillPersistsNewCopies", aFullPinListStillPersistsNewCopies)
+        TestRegistry.register("HistoryStore/pinByContentHashSucceedsWhenHistoryIsAllPinned", pinByContentHashSucceedsWhenHistoryIsAllPinned)
+        TestRegistry.register("HistoryStore/reservedUnpinnedSlotsScalesWithMaxItems", reservedUnpinnedSlotsScalesWithMaxItems)
+        TestRegistry.register("HistoryStore/theUnpinnedFloorNeverEvictsAPin", theUnpinnedFloorNeverEvictsAPin)
         TestRegistry.register("HistoryStore/togglePinTogglesState", togglePinTogglesState)
         TestRegistry.register("HistoryStore/pinByContentHashSetsPinned", pinByContentHashSetsPinned)
         TestRegistry.register("HistoryStore/pinByContentHashReturnsFalseWhenNotFound", pinByContentHashReturnsFalseWhenNotFound)
@@ -230,6 +236,103 @@ enum HistoryStoreTests {
         store.insert(.text("d"))
         try expectEqual(store.items.count, 3)
         try expect(store.items.contains(where: { $0.preview == "keep-me" }))
+    }
+
+    // MARK: - The pin-saturation bug (measured on Rohin's Mac, 2026-07-29)
+    //
+    // `history.json` held 200 items of which 200 were pinned, `maxItems` is
+    // 200, and the app had silently stopped recording ANY new copy: the old
+    // allowance `max(maxItems - pinnedCount, 0)` was exactly 0, so every fresh
+    // clip was inserted at index 0 and dropped by evict() before save() ran.
+    // No error, no log. The picker just looked stale forever.
+    //
+    // Each of these fails against the old formula. They are separate cases on
+    // purpose: the in-memory drop, the all-pinned extreme, the PERSISTED
+    // consequence, and the `pin(contentHash:)` "insert-then-miss" that was the
+    // only symptom the app ever emitted.
+
+    static func aFullPinListStillRecordsNewCopies() throws {
+        let (store, _) = makeStore(max: 8)
+        for i in 0..<8 {                       // fill the cap entirely with pins
+            store.insert(.text("pinned-\(i)"))
+            store.togglePin(id: store.items[0].id)
+        }
+        try expectEqual(store.items.filter(\.pinned).count, 8)
+
+        store.insert(.text("a fresh copy"))
+        try expect(store.items.contains { $0.preview == "a fresh copy" },
+                   "with the pin list at the cap the old allowance was zero, so a "
+                   + "new clip was discarded by evict() before it was ever saved. "
+                   + "A clipboard manager that stops recording is not stale, it is "
+                   + "broken, and it says nothing either way")
+    }
+
+    static func everyItemPinnedStillRecordsNewCopies() throws {
+        let (store, _) = makeStore(max: 5)
+        for i in 0..<12 {                      // pins exceed the cap outright
+            store.insert(.text("p\(i)"))
+            store.togglePin(id: store.items[0].id)
+        }
+        try expectEqual(store.items.filter(\.pinned).count, 12)
+        store.insert(.text("newest"))
+        try expectEqual(store.items.first?.preview, "newest",
+                        "pins may exceed the cap, but they must never cost the "
+                        + "recency rail its last slot")
+    }
+
+    static func aFullPinListStillPersistsNewCopies() throws {
+        let (store, dir) = makeStore(max: 8)
+        for i in 0..<8 {
+            store.insert(.text("pinned-\(i)"))
+            store.togglePin(id: store.items[0].id)
+        }
+        store.insert(.text("survives a relaunch"))
+
+        // The consequence that actually bit: it was missing from the FILE, so
+        // it did not come back on the next launch either.
+        let reloaded = HistoryStore(directory: dir, maxItems: 8)
+        try expect(reloaded.items.contains { $0.preview == "survives a relaunch" },
+                   "the dropped clip never reached history.json, so quitting and "
+                   + "reopening the app did not recover it")
+    }
+
+    static func pinByContentHashSucceedsWhenHistoryIsAllPinned() throws {
+        let (store, _) = makeStore(max: 6)
+        for i in 0..<6 {
+            store.insert(.text("pinned-\(i)"))
+            store.togglePin(id: store.items[0].id)
+        }
+        // Exactly what `--pin-current` does: insert, then pin by hash.
+        let incoming = ClipboardItem.text("from the pin IPC")
+        store.insert(incoming)
+        try expect(store.pin(contentHash: incoming.contentHash),
+                   "this is the 'pinCurrent: insert-then-miss' log line, 188 of "
+                   + "them: insert() added the item, evict() dropped it, and the "
+                   + "pin could not find what had just been inserted")
+    }
+
+    static func reservedUnpinnedSlotsScalesWithMaxItems() throws {
+        try expectEqual(HistoryStore.reservedUnpinnedSlots(maxItems: 200), 50)
+        try expectEqual(HistoryStore.reservedUnpinnedSlots(maxItems: 8), 2)
+        try expectEqual(HistoryStore.reservedUnpinnedSlots(maxItems: 3), 1,
+                        "a small store still gets at least one recency slot")
+        try expectEqual(HistoryStore.reservedUnpinnedSlots(maxItems: 0), 1,
+                        "and the floor is never zero, whatever the cap says")
+    }
+
+    static func theUnpinnedFloorNeverEvictsAPin() throws {
+        let (store, _) = makeStore(max: 4)
+        for i in 0..<4 {
+            store.insert(.text("keep-\(i)"))
+            store.togglePin(id: store.items[0].id)
+        }
+        for i in 0..<20 { store.insert(.text("churn-\(i)")) }
+        try expectEqual(store.items.filter(\.pinned).count, 4,
+                        "reserving room for recency must never be paid for by "
+                        + "discarding something the user explicitly asked to keep")
+        for i in 0..<4 {
+            try expect(store.items.contains { $0.preview == "keep-\(i)" })
+        }
     }
 
     static func togglePinTogglesState() throws {

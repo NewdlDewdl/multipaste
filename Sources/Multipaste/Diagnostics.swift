@@ -228,19 +228,19 @@ enum Diagnostics {
         _ = group.wait(timeout: .now() + .seconds(3))
         let text = String(data: collected, encoding: .utf8) ?? ""
         let myPid = ProcessInfo.processInfo.processIdentifier
-        var result: [Int32] = []
-        for line in text.split(separator: "\n") {
-            // Match our binary path. We deliberately match only the
-            // installed-bundle path so dev `swift run` instances don't
-            // count as siblings.
-            guard line.contains("Multipaste.app/Contents/MacOS/Multipaste") else { continue }
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            let firstSpace = trimmed.firstIndex(of: " ") ?? trimmed.endIndex
-            if let pid = Int32(trimmed[..<firstSpace]), pid != myPid {
-                result.append(pid)
-            }
-        }
-        return result
+        // Delegate matching to the shared, unit-tested `ProcessTable`. This
+        // fixes TWO latent problems in the old hand-rolled loop here:
+        //   1. It keyed on `line.contains(...)` — the whole command line, not
+        //      argv0 — the exact substring bug ProcessTable was created to fix
+        //      in v2.1.2 (a bystander shell/grep/tail that merely mentions the
+        //      path was reported as a sibling). SingleInstance was fixed then;
+        //      this diagnostics copy was missed.
+        //   2. It ignored `swift run` dev builds, so the Diagnostics… panel's
+        //      "Other Multipaste PIDs" showed "none" even while a coexisting
+        //      dev build was dueling over the hotkey — the precise blind spot
+        //      that hid the 2026-07-21 paste-corruption bug. As of v2.4.3
+        //      ProcessTable counts dev builds, so the panel now surfaces them.
+        return ProcessTable.multipasteSiblingPIDs(psOutput: text, ownPID: myPid)
     }
 
     private struct SupervisorState { let launchAgent: Bool; let loginItem: String }

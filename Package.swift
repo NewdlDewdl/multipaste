@@ -6,7 +6,7 @@
 // Source-available under PolyForm Strict 1.0.0. Noncommercial use only;
 // commercial licensing: rohin.agrawal@gmail.com.
 // Full license: ./LICENSE.md  |  REUSE metadata: ./REUSE.toml
-// Canonical license URL: https://polyformproject.org/licenses/strict/1.0.0/
+// Canonical license URL: https://polyformproject.org/licenses/strict/1.0.0
 
 import PackageDescription
 

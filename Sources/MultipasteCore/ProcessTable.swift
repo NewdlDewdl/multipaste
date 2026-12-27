@@ -37,6 +37,48 @@ public enum ProcessTable {
     /// `~/Applications` installs (both end with this suffix).
     public static let multipasteBinarySuffix = "Multipaste.app/Contents/MacOS/Multipaste"
 
+    /// Marker present in a SwiftPM build's executable path
+    /// (`.build/<triple>/{debug,release}/Multipaste`, i.e. `swift run` /
+    /// `swift build` output) and absent from the installed `/Applications`
+    /// bundle path.
+    public static let swiftpmBuildMarker = "/.build/"
+
+    /// Is `argv0` (a process's *executable*, not its full command line) a
+    /// genuine Multipaste instance? Exactly two shapes qualify:
+    ///
+    ///  1. the installed bundle binary — `argv0` ends in
+    ///     `Multipaste.app/Contents/MacOS/Multipaste` (`/Applications` or
+    ///     `~/Applications`); and
+    ///  2. a SwiftPM dev build — `argv0` ends in `/Multipaste` AND contains
+    ///     `/.build/` (`swift run` → `.build/<triple>/{debug,release}/Multipaste`).
+    ///
+    /// ## Why shape 2 was added (v2.4.3)
+    ///
+    /// A dev build is a REAL instance: it registers the same global hotkey and
+    /// writes the same `history.json`. Through v2.4.2 only shape 1 counted
+    /// ("dev `swift run` instances don't count as siblings"), so a stale
+    /// `swift run` and the installed app could run at once. On every hotkey
+    /// press BOTH opened a non-activating picker; the two panels fought over
+    /// key-window and, as one tore down, the surviving instance synthesized
+    /// ⌘V into a corrupted focus state — the paste silently vanished while the
+    /// clipboard write (`Paster.put`) still succeeded, so right-click → Paste
+    /// worked but ↩ / ⌘V did nothing. (They also double-wrote history.json.)
+    /// Newer-wins single-instance must therefore see across the path boundary.
+    ///
+    /// The check keys on `argv0` — never the whole command line — so a
+    /// bystander that merely *mentions* the path in its arguments (a shell,
+    /// `grep`, `tail -f`, an editor with the file open) is not matched. That is
+    /// the same discipline as the v2.1.2 substring-bug fix; the tests pin both
+    /// the match cases and every bystander-exclusion case for the dev path.
+    public static func isMultipasteExecutable(
+        argv0: String,
+        binarySuffix: String = multipasteBinarySuffix
+    ) -> Bool {
+        if argv0.hasSuffix(binarySuffix) { return true }
+        if argv0.hasSuffix("/Multipaste") && argv0.contains(swiftpmBuildMarker) { return true }
+        return false
+    }
+
     /// Parse `ps -Ao pid,command` output and return the PIDs of *actual*
     /// Multipaste app processes — those whose `argv0` (executable) is the
     /// Multipaste binary — excluding `ownPID`.
@@ -70,7 +112,7 @@ public enum ProcessTable {
                 .map(String.init) ?? ""
 
             guard !argv0.isEmpty else { continue }
-            guard argv0.hasSuffix(binarySuffix) else { continue }
+            guard isMultipasteExecutable(argv0: argv0, binarySuffix: binarySuffix) else { continue }
             guard pid != ownPID else { continue }
             pids.append(pid)
         }

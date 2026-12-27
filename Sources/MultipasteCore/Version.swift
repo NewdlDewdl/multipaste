@@ -4,6 +4,6 @@
 import Foundation
 
 public enum MultipasteVersion {
-    public static let value = "2.4.2"
+    public static let value = "2.4.3"
     public static let bundleIdentifier = "com.rohin.multipaste"
 }

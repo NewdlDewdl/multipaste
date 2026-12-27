@@ -216,15 +216,57 @@ public final class HistoryStore {
 
     // MARK: - Eviction
 
-    /// Keep all pinned items, then keep the most recent unpinned up to
-    /// (`maxItems` - pinnedCount). If pinned alone exceeds maxItems we still
-    /// keep them — pin survival wins over the cap.
+    /// The recency rail's guaranteed floor, as a fraction of `maxItems`.
+    ///
+    /// A quarter, and never less than one. Proportional rather than a flat
+    /// number so it means the same thing for a 10-item store as for a 500-item
+    /// one; a flat floor would silently raise the effective cap of a small
+    /// store and break the "pins win over the cap" tests at `maxItems: 3`.
+    static func reservedUnpinnedSlots(maxItems: Int) -> Int {
+        max(1, maxItems / 4)
+    }
+
+    /// Keep all pinned items, then keep the most recent unpinned items.
+    ///
+    /// Pinned items always survive: pin survival wins over the cap, and that is
+    /// deliberate. What was NOT deliberate, and what this floor fixes:
+    ///
+    /// The allowance used to be `max(maxItems - pinnedCount, 0)`. That reads as
+    /// "pins take priority, unpinned gets the remainder", which is right until
+    /// pinnedCount REACHES maxItems. Then the remainder is exactly zero, and a
+    /// clipboard manager with zero unpinned slots is not a clipboard manager:
+    /// every new copy is inserted at index 0 and discarded by this very
+    /// function before `save()` ever sees it. No error, no log, no eviction of
+    /// anything visible. It just stops recording, and the picker keeps showing
+    /// the same frozen list, so the failure looks like "the app is stale"
+    /// rather than "the app is full".
+    ///
+    /// Measured on Rohin's machine 2026-07-29: `history.json` held 200 items of
+    /// which 200 were pinned (`maxItems` is 200), and a freshly copied sentinel
+    /// string never appeared in the file at all. The 188
+    /// `pinCurrent: insert-then-miss` lines in the diagnostic log are the same
+    /// bug seen from the other side: `--pin-current` inserted an item, this
+    /// function dropped it, and the follow-up `pin(contentHash:)` could not
+    /// find what had just been inserted. That log line was the only symptom
+    /// the app ever emitted, and nothing was reading it.
+    ///
+    /// The upstream cause was a daemon pinning a regenerated artifact, and that
+    /// is fixed at the source. This is the second line of defence: whatever
+    /// fills the pin list, from any source, the recency rail keeps a floor of
+    /// slots so copying never silently stops working.
+    ///
+    /// The trade: total item count can now exceed `maxItems` by up to the
+    /// reserve when the pin list is very full. That is the right way to spend
+    /// the budget. The alternative, evicting pins to stay under the cap, throws
+    /// away something the user explicitly asked to keep in order to honour a
+    /// number they never set.
     private func evict() {
         let pinnedCount = items.lazy.filter(\.pinned).count
-        let allowedUnpinned = max(maxItems - pinnedCount, 0)
+        let allowedUnpinned = max(maxItems - pinnedCount,
+                                  Self.reservedUnpinnedSlots(maxItems: maxItems))
         var unpinnedRemaining = allowedUnpinned
         var kept: [ClipboardItem] = []
-        kept.reserveCapacity(min(items.count, maxItems))
+        kept.reserveCapacity(min(items.count, maxItems + allowedUnpinned))
         for item in items {
             if item.pinned {
                 kept.append(item)

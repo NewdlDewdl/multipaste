@@ -1,5 +1,44 @@
 # Changelog
 
+## 2.4.3 (2026-12-27)
+
+**Fixed: with a full pin list, the app silently stopped recording copies.**
+
+The room for unpinned clips was `maxItems - pinnedCount`. With 200 pins in a
+history of 200 that is zero, so every new copy was put in and dropped again
+before it was saved. There was no error and no log line, only a picker that
+never changed.
+
+- **At least a quarter of the history is now kept for recent copies**, whatever
+  is pinned. Pins are still never evicted, so a very full pin list can take the
+  total a little above the limit. 6 new `HistoryStore` tests, among them that
+  the copy is still there after a relaunch.
+
+**Fixed: with a `swift run` dev build left running beside the installed app,
+pasting from the picker silently did nothing (`↩` and `⌘V`); only right-click,
+Paste worked.**
+
+Single-instance enforcement ignored SwiftPM dev builds
+(`.build/<triple>/{debug,release}/Multipaste`), so a stale `swift run` and the
+installed app could both run at once. Both registered the global hotkey and
+opened a picker on every press; the two panels fought over the key window, and
+as one closed, the other sent `⌘V` into a broken focus state, so the keystroke
+landed nowhere. The clipboard write always succeeded, which made it look like
+"copy works, paste doesn't". The two also wrote `history.json` over each other.
+
+- **The newest instance wins, dev build or not.** `ProcessTable` counts a
+  `swift run` build as a real sibling: its executable must end in `/Multipaste`
+  and lie in a `/.build/` folder, never a mere mention on a command line, so
+  shells, greps and editors stay untouched. Launching the installed app ends a
+  stale dev build; `swift run` takes over from the installed app for testing.
+  8 new `ProcessTable` tests.
+- **The Diagnostics panel shows a second instance.** Its "Other Multipaste
+  PIDs" row used an older matcher that said "none" while two were running. It
+  now asks the same `ProcessTable`.
+
+**README:** the install steps now fit macOS 15 and later, where Apple took away
+"right-click, Open"; the license link opens again.
+
 ## 2.4.2 (2026-07-13)
 
 **`Multipaste --pin-current` pins whatever is on the clipboard right now,
@@ -1294,7 +1333,7 @@ Added:
   present.
 - **`PolyForm Strict 1.0.0` badge in README.md** — clickable image at
   the canonical `https://polyformproject.org/strict.png` URL,
-  linking to <https://polyformproject.org/licenses/strict/1.0.0/>.
+  linking to <https://polyformproject.org/licenses/strict/1.0.0>.
   Same badge the PolyForm Project uses on its own licenses
   comparison page. Placed inside the **License section** (not in
   the intro header) with `width="80"` and `align="right"` so it's

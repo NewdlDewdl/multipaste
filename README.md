@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/NewdlDewdl/multipaste/releases/latest"><strong>↓ Download v2.4.2 (universal, Intel + Apple Silicon)</strong></a><br>
+  <a href="https://github.com/NewdlDewdl/multipaste/releases/latest"><strong>↓ Download v2.4.3 (universal, Intel + Apple Silicon)</strong></a><br>
   <a href="#install">Install</a> ·
   <a href="#keys">Keys</a> ·
   <a href="#paste-many-things-at-once">Multi-paste</a> ·
@@ -30,12 +30,12 @@ go), paste-as-plain-text (⇧↩), pinning, search, full keyboard navigation, an
 update check. Built for macOS 13+ (tested on macOS 26 Tahoe).
 
 No subscriptions, no Electron, no telemetry, no account. ~1.9 MB
-universal Swift binary in an ~840 KB DMG (one binary for Intel + Apple
+universal Swift binary in an ~870 KB DMG (one binary for Intel + Apple
 Silicon), runs at ~0% CPU and ~50 MB RAM when idle, starts at login.
 
-**Latest release:** [v2.4.2](https://github.com/NewdlDewdl/multipaste/releases/latest)
+**Latest release:** [v2.4.3](https://github.com/NewdlDewdl/multipaste/releases/latest)
 &nbsp;·&nbsp; **License:** [PolyForm Strict 1.0.0](LICENSE.md) (source-available, noncommercial)
-&nbsp;·&nbsp; **Tests:** 326 unit tests &nbsp;·&nbsp; **Requires:** macOS 13 Ventura or later · **Universal** (Intel + Apple Silicon)
+&nbsp;·&nbsp; **Tests:** 340 unit tests &nbsp;·&nbsp; **Requires:** macOS 13 Ventura or later · **Universal** (Intel + Apple Silicon)
 
 ---
 
@@ -43,13 +43,15 @@ Silicon), runs at ~0% CPU and ~50 MB RAM when idle, starts at login.
 
 ### 🟢 Easy — drag and drop (no Terminal)
 
-1. Download **[Multipaste-2.4.2.dmg](https://github.com/NewdlDewdl/multipaste/releases/latest)**
+1. Download **[Multipaste-2.4.3.dmg](https://github.com/NewdlDewdl/multipaste/releases/latest)**
    from the latest release (universal DMG: runs on both Intel and Apple Silicon).
 2. Open the DMG. Drag **Multipaste** onto **Applications**.
-3. Open your Applications folder, **right-click Multipaste**, choose
-   **Open**, then **Open** again in the security warning. *(macOS asks
-   this once for any app that isn't from the App Store — it won't ask
-   again.)*
+3. Open **Multipaste** from your Applications folder. macOS stops it the
+   first time, because it isn't signed with a paid Apple certificate.
+   Click **Done**, go to **System Settings → Privacy & Security**, scroll
+   down to **Security** and click **Open Anyway**. macOS asks this only
+   once. *(On macOS 13 and 14 you can right-click the app and choose
+   **Open** instead; [Apple took that way out in macOS 15](https://developer.apple.com/news/?id=saqachfa).)*
 4. The Welcome window appears.
    - Click **Enable** under "Start at login".
    - Click **Open System Settings** under "Accessibility", flip the
@@ -64,9 +66,9 @@ That's it. Press ⌘⇧V anywhere.
 brew install --cask NewdlDewdl/multipaste/multipaste
 ```
 
-This pulls the same DMG, mounts it, copies the .app to `/Applications`,
-and removes the quarantine flag (so no right-click-Open dance). Open
-Multipaste from Spotlight or `/Applications` and follow the Welcome
+This pulls the same DMG, checks its SHA-256 and copies the app to
+`/Applications`. Open Multipaste from Spotlight or `/Applications`; macOS
+asks about it once here too (step 3 above). Then follow the Welcome
 window. Upgrade later with `brew upgrade --cask
 NewdlDewdl/multipaste/multipaste`. Uninstall cleanly with `brew
 uninstall --cask multipaste`, or wipe everything (history + prefs +
@@ -445,7 +447,7 @@ plain letters would be swallowed system-wide). Esc cancels recording.
 from the author — email <rohin.agrawal@gmail.com>.
 
 ² PolyForm Strict 1.0.0 is a [source-available
-license](https://polyformproject.org/licenses/strict/1.0.0/), not OSI
+license](https://polyformproject.org/licenses/strict/1.0.0), not OSI
 open source. Source is publicly visible and you may run Multipaste for
 any noncommercial purpose (personal, hobby, research, charity,
 education, government). Redistribution, modification, and commercial
@@ -625,7 +627,7 @@ does not make network calls outside the once-a-day update check
   `PasteboardAugmenter`, `Preferences`, `ProcessTable`, `QuickPick`,
   `ReleaseNotesFormatter`, `ScreenshotDetector`, `SemanticVersion`,
   `SnippetMatcher`, `TabNavigation`, `UpdateChecker`, `Version`.
-  All testable. 326 unit tests live here (incl. `HistoryStore.pin(contentHash:)` for the v2.4.2 `--pin-current` CLI/IPC pin; QuickPick for the v2.4.1 recent-rail ⌘1–9 targeting; PlainText for the v2.4.0 paste-as-plain-text feature; MarkList + MultiPasteComposer for the v2.3.0 multi-paste feature; ScreenshotDetector for the screenshots-to-clipboard feature; PasteSynthesis + PasteRouting which lock the ⌘V device-bit and paste-path routing behind the v2.2.0 paste fix; License + Contribution + LicensingMetadata + IssueChooser + ReadmePolish + VersionConsistency + DocConsistency suites that lock down LICENSE.md, CONTRIBUTING.md, SPDX/REUSE compliance, the GitHub issue-template chooser, SECURITY.md, the README hero design + stale-claim regression guards, version-string agreement across every artifact, and the README's stated test count / CLI-flag documentation against the live test registry).
+  All testable. 340 unit tests live here (incl. `HistoryStore.pin(contentHash:)` for the v2.4.2 `--pin-current` CLI/IPC pin; QuickPick for the v2.4.1 recent-rail ⌘1–9 targeting; PlainText for the v2.4.0 paste-as-plain-text feature; MarkList + MultiPasteComposer for the v2.3.0 multi-paste feature; ScreenshotDetector for the screenshots-to-clipboard feature; PasteSynthesis + PasteRouting which lock the ⌘V device-bit and paste-path routing behind the v2.2.0 paste fix; License + Contribution + LicensingMetadata + IssueChooser + ReadmePolish + VersionConsistency + DocConsistency suites that lock down LICENSE.md, CONTRIBUTING.md, SPDX/REUSE compliance, the GitHub issue-template chooser, SECURITY.md, the README hero design + stale-claim regression guards, version-string agreement across every artifact, and the README's stated test count / CLI-flag documentation against the live test registry).
 - **`Multipaste`** (executable, AppKit-bound):
   `AppDelegate`, `AppPaths`, `ClipboardMonitor`, `Diagnostics`,
   `HotKeyManager`, `HotkeyRecorderField`, `LoginAgent`, `LoginItem`,
@@ -662,7 +664,7 @@ v1.6.0 made the switch.
 ## Tests
 
 ```sh
-make test                    # runs all 326 unit tests in ~0.4 s
+make test                    # runs all 340 unit tests in ~0.4 s
 make smoke-test              # end-to-end integration test of the screenshot pipeline
 make plaintext-smoke-test    # plain-text paste on live pasteboards: mirror script + the SHIPPED executor (--paste-smoke)
 make preview-update-dialog   # visually preview the "vX.Y.Z is available" dialog
@@ -713,9 +715,10 @@ Coverage:
 | `TabNavigation`        | 9     | search→row, between-rows, clamp at last row, Shift+Tab edges, empty list, single-row, three-row full traversal |
 | `HistoryStore` (pin/unpin order) | 11 | (v2.1.1) unconditional hoist — chronological-when-nothing-pinned, hoist-when-pinned, within-group order preserved, **`pinningOldItemHoistsItToTop` regression guard** for the v2.1.0 "pin button is a no-op" bug, search results are pinned-first, storage `items` stays chronological when only pinning; (v2.1.3) **unpin keeps position** — `unpinningKeepsItemAtTopOfUnpinned`, `unpinningDoesNotTeleportToOrigin` (the 5-item "super far away" guard), `unpinningLandsBelowRemainingPinned`, `unpinMovesItemToFrontOfStorage`, `unpinDoesNotReorderOtherItems` |
 | `HistoryStore` (--pin-current IPC) | 5 | (v2.4.2) `pin(contentHash:)`, the idempotent SET-pinned behind the `--pin-current` CLI/IPC: sets pinned by content hash, returns false when the hash is absent, **never toggles off** (`pinByContentHashNeverUnpins`, so a repeated external pin can't accidentally unpin), persists, and notifies observers |
+| `HistoryStore` (pin saturation) | 6 | **A full pin list must never stop the app recording copies.** The allowance was `max(maxItems - pinnedCount, 0)`, which is exactly 0 once pins reach the cap; every new clip was then inserted and dropped by `evict()` before `save()`, with no error and no log, so the picker just looked permanently stale. Measured live 2026-07-29: 200 of 200 items pinned and a fresh copy never reached `history.json`. Guards the in-memory drop, the all-pinned extreme, the **persisted** consequence (it was missing after a relaunch too), the `pinCurrent: insert-then-miss` symptom, the proportional floor at several caps, and that reserving recency room **never** evicts a pin |
 | `Preferences` (pinned-first deprecation)  | 2 | (v2.1.1) deprecated getter hard-wired to true, writes are no-ops (old plists silently do the right thing) |
 | `Preferences` (auto-copy screenshots) | 3 | default ON (the feature ships on), persistence, off↔on round trip |
-| `ProcessTable`         | 14    | (v2.1.2) single-instance `ps` matching keys on `argv0` not a line substring — real app matched, `~/Applications` variant matched, shell/grep/tail with the path in **arguments** all excluded, own-PID excluded, multiple siblings, argv0-with-trailing-args matched, `ps` header skipped, leading-whitespace PID, blank/malformed skipped, empty input, unrelated app ignored, **real-world-bug regression guard** (the over-broad match that SIGTERM'd bystander shells) |
+| `ProcessTable`         | 22    | (v2.1.2) single-instance `ps` matching keys on `argv0` not a line substring — real app matched, `~/Applications` variant matched, shell/grep/tail with the path in **arguments** all excluded, own-PID excluded, multiple siblings, argv0-with-trailing-args matched, `ps` header skipped, leading-whitespace PID, blank/malformed skipped, empty input, unrelated app ignored, **real-world-bug regression guard** (the over-broad match that SIGTERM'd bystander shells); (v2.4.3) **`swift run` dev builds count as siblings too** — `.build/…/{debug,release}/Multipaste` matched, installed+dev dual-run both matched, dev-path bystanders (shell/tail/non-Multipaste-in-`.build`) excluded, and the exact dueling-picker regression scenario |
 | `License`              | 13    | LICENSE.md path + `.md` extension regression-guard, PolyForm Strict 1.0.0 title + URL, project copyright header + commercial-license email, the Strict-defining no-distribution/no-derivatives clause, NC / Personal / NC-Org sections, Patent Defense, 32-day cure, warranty disclaimer, absence of MIT/AGPL/GPL/Affero, absence of PolyForm Noncommercial (wrong variant), absence of stray bare-LICENSE, line-count range, contribution pointer |
 | `Contribution`         | 6     | CONTRIBUTING.md exists, CLA contains perpetual/worldwide/royalty-free/irrevocable grant, relicensing-right clause explicitly mentions proprietary closed-source, PolyForm Strict context explained, PR template links to CLA + has confirmation checkboxes + calls out relicensing; **the PR template carries no hard-coded `N tests` count** (it had drifted to a stale literal while the suite grew, so the count now lives only in the README, checked against the live registry) |
 | `LicensingMetadata`    | 12    | REUSE.toml exists + declares `LicenseRef-PolyForm-Strict-1.0.0` for Sources & Tests, `.licensee.json` exists + valid JSON + declares the SPDX ID, `LICENSES/LicenseRef-PolyForm-Strict-1.0.0.md` exists + content matches LICENSE.md (symlink intact), every `.swift` file under Sources & Tests has SPDX-License-Identifier + SPDX-FileCopyrightText in top 5 lines, Package.swift has SPDX header after `swift-tools-version`, README contains PolyForm badge URL (`polyformproject.org/strict.png`) + canonical license URL + **badge is NOT in the first 30 lines** (regression guard: stops the intimidating "STRICT" logo from migrating back into the intro header above the install instructions) |
@@ -734,7 +737,7 @@ Coverage:
 | `PlainText`            | 22    | (v2.4.0) paste-as-plain-text policy: `string(for:)` per kind (text verbatim, RTF → stored plain not bytes, files → path text, image → nil); composer `textRepresentation` agrees with `PlainText.string` (locks the one-source-of-truth refactor); `pasteWrite(for:flavor:)` decision table: rich text → `.string`, rich RTF → `.richText(.rtf+.string)`, **plain RTF → `.string` with the `.rtf` type stripped** (the load-bearing guarantee), rich files → `.fileURLs` vs plain files → path `.string`, image → `.image` in both flavors (plain falls back so ⇧↩ still pastes the image); (review hardening) **empty-plain RTF falls back to the rich write** (the `.string("")` clipboard-clobber regression guard) + whitespace-only plain still pastes plain + empty text identical in both flavors; `PasteFlavor.effective` **pref × Shift decision table, all four combinations** (extracted from the picker so it's unit-testable); `PasteFlavor.hintKeyLegend` **pref-aware hint legend** (the picker's on-screen `↩`/`⇧↩` instruction always matches what the keys do) |
 | `Preferences` (plain-text paste default) | 2 | (v2.4.0) defaults OFF (⇧↩ is opt-in), off↔on round trip |
 | `QuickPick`            | 8     | (v2.4.1) ⌘1–9 digit policy: digits target the first nine UNPINNED rows in display order (pinned rows carry no digit), mixed/all-pinned/none-pinned lists, beyond-⌘9 unlabeled, out-of-range digits nil, filtered subsets renumber from ⌘1, and a **structural drift guard** (any row labeled ⌘N is exactly what `target(digit: N)` pastes, the invariant tying the picker badge, the ⌘digit handler, and the menu key equivalents together) |
-| **Total**              | **326**| Pure logic; UI is integration-tested manually          |
+| **Total**              | **340**| Pure logic; UI is integration-tested manually          |
 
 ---
 
@@ -766,7 +769,7 @@ Sources/
                           SnippetEngine  ThumbnailCache  UpdateService
                           WelcomeWindow  main.swift
 
-Tests/MultipasteCoreTests/   ← 326 tests across 27 suites, e.g.:
+Tests/MultipasteCoreTests/   ← 340 tests across 27 suites, e.g.:
   ClipboardItemTests  HistoryStoreTests  PlainTextTests
   QuickPickTests  MarkListTests  MultiPasteComposerTests
   PasteSynthesisTests  PasteRoutingTests  ScreenshotDetectorTests
@@ -799,7 +802,7 @@ scripts/
 ## Development
 
 ```sh
-make test          # run all 326 unit tests (~0.4 s)
+make test          # run all 340 unit tests (~0.4 s)
 make build         # produce dist/Multipaste.app (also generates icon)
 make run           # foreground-launch the bundled binary
 make install       # build + copy to ~/Applications + open
@@ -913,7 +916,7 @@ pattern in `SingleInstance` was missed until 1.6.1.
 
 ## License
 
-<a href="https://polyformproject.org/licenses/strict/1.0.0/"><img src="https://polyformproject.org/strict.png" width="80" align="right" alt="PolyForm Strict 1.0.0 badge"></a>
+<a href="https://polyformproject.org/licenses/strict/1.0.0"><img src="https://polyformproject.org/strict.png" width="80" align="right" alt="PolyForm Strict 1.0.0 badge"></a>
 
 [PolyForm Strict License 1.0.0](LICENSE.md) — source-available,
 noncommercial only. **Multipaste is NOT open source** in the OSI sense.
@@ -979,7 +982,7 @@ immediately terminates your patent license; ordinary violations have a
 32-day cure period before all licenses terminate.
 
 Full text in [LICENSE.md](LICENSE.md). Canonical reference:
-<https://polyformproject.org/licenses/strict/1.0.0/>.
+<https://polyformproject.org/licenses/strict/1.0.0>.
 
 ---
 
@@ -1062,5 +1065,5 @@ the ⌘digit handler, and the menu key equivalents alike. v2.4.2 added
 is on the clipboard right now by posting a distributed notification to the
 running app (so an external tool, like the bundled `clip-pin` helper, can
 copy AND pin in one step) without ever starting a second instance or
-clobbering `history.json`. 326 unit tests now.
+clobbering `history.json`. 340 unit tests now.
 Search before building. Test before shipping. Boil the ocean.

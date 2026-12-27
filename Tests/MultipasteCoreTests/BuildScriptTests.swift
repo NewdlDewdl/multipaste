@@ -98,6 +98,9 @@ enum BuildScriptTests {
     // control-click (or right-click) → Open to get the dialog that
     // does have an Open button. v2.0.2 fixed the in-DMG README which
     // had said "double-click" at step 2 → user stuck immediately.
+    // v2.4.3: since macOS 15 control-click has no Open button either, so
+    // System Settings → "Open Anyway" comes first and control-click stays
+    // as the short way for macOS 13 and 14.
     // These two tests catch any future edit that reintroduces the
     // broken "just double-click" wording.
     static func dmgReadmeUsesControlClickNotDoubleClick() throws {
@@ -110,6 +113,10 @@ enum BuildScriptTests {
                 file: #file, line: #line)
         }
         let readme = String(script[start.upperBound..<end.lowerBound])
+
+        let anyway = readme.range(of: "Open Anyway"), old = readme.range(of: "right-click")
+        try expect(anyway != nil && old != nil && anyway!.lowerBound < old!.lowerBound,
+                   "in-DMG README must lead with System Settings → Open Anyway: control-click has no Open button since macOS 15")
 
         // Must explicitly mention control-click or right-click as the
         // first-launch instruction. "control-click" is the Apple

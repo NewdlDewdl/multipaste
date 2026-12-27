@@ -9,8 +9,9 @@ import MultipasteCore
 /// daemon — two processes polling the same clipboard, fighting over the
 /// same history JSON.
 ///
-/// Strategy: at launch, find any other process whose **executable** is
-/// our installed-bundle binary and SIGTERM it, then stay alive.
+/// Strategy: at launch (we're the newest instance), find any other process
+/// whose **executable** is a real Multipaste binary and SIGTERM it, then
+/// stay alive.
 ///
 /// Matching is delegated to `ProcessTable.multipasteSiblingPIDs`, which
 /// keys on `argv0` (the executable), NOT on whether the whole command
@@ -18,6 +19,19 @@ import MultipasteCore
 /// approach matched any bystander process that merely *mentioned* the
 /// path in its arguments (a `grep`, a `tail -f`, an editor, a shell
 /// one-liner) and SIGTERM'd it on every launch. Fixed in v2.1.2.
+///
+/// As of v2.4.3 a "real Multipaste binary" includes a `swift run` dev
+/// build (`.build/<triple>/{debug,release}/Multipaste`), not just the
+/// installed bundle. Through v2.4.2 dev builds were excluded, so a stale
+/// `swift run` and the installed app could BOTH run — and both register
+/// the global hotkey and open a picker on every press. The two
+/// non-activating panels fight over key-window; as one tears down the
+/// other synthesizes ⌘V into a corrupted focus state, so the paste
+/// silently fails while the clipboard write (right-click Paste) still
+/// works. Newer-wins now spans the path boundary: launching the installed
+/// app terminates a stale dev build, and `swift run` cleanly takes over
+/// the installed app for testing (relaunch it when done). One instance
+/// owns the hotkey and history.json, always.
 enum SingleInstance {
 
     /// Returns true if we should keep running, false if we should exit
